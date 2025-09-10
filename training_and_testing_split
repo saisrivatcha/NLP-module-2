@@ -1,0 +1,42 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+import matplotlib.pyplot as plt
+
+# Load the processed dataset
+df_processed = pd.read_csv("job_dataset_processed_clean.csv")
+
+# Features (all except JobID, Title, and target column)
+X = df_processed.drop(columns=['JobID', 'Title', 'ExperienceLevel_encoded'])
+y = df_processed['ExperienceLevel_encoded']
+
+# Train-Test Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+print("Training Data Shape:", X_train.shape)
+print("Testing Data Shape:", X_test.shape)
+
+# Train Logistic Regression Model
+model = LogisticRegression(max_iter=500)
+model.fit(X_train, y_train)
+
+# Predictions
+y_pred = model.predict(X_test)
+
+# Visualization: Actual vs Predicted Distribution
+plt.figure(figsize=(10,5))
+
+plt.hist(y_test, bins=len(y.unique()), alpha=0.5, label="Actual", edgecolor="black")
+plt.hist(y_pred, bins=len(y.unique()), alpha=0.5, label="Predicted", edgecolor="black")
+
+plt.xlabel("Experience Level Encoded")
+plt.ylabel("Count")
+plt.title("Distribution of Actual vs Predicted Labels")
+plt.legend()
+plt.show()
+
+# Show few predictions vs actual
+comparison = pd.DataFrame({"Actual": y_test.values, "Predicted": y_pred})
+print(comparison.head(10))
